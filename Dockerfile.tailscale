@@ -1,0 +1,24 @@
+FROM node:24-alpine
+
+# Install Tailscale and SSH dependencies
+RUN apk add --no-cache tailscale ca-certificates openssh-client openssh-server
+
+WORKDIR /app
+
+# Copy application files
+COPY . .
+
+# Expose SSH and MCP ports
+EXPOSE 22 3000
+
+# Set environment variables
+ENV TAILSCALE_ENABLED=true
+ENV BIND_ADDRESS=0.0.0.0
+ENV BIND_PORT=3000
+
+# Entrypoint script
+COPY docker-entrypoint.sh /
+RUN chmod +x /docker-entrypoint.sh
+
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["npm", "start"]
